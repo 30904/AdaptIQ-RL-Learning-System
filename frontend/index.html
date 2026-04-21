@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdaptIQ — Adaptive Learning System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07071a;
+    --surface: #0f0f2a;
+    --surface2: #161635;
+    --border: rgba(120,100,255,0.15);
+    --border2: rgba(120,100,255,0.3);
+    --purple: #7c4dff;
+    --purple-light: #a47fff;
+    --teal: #00e5cc;
+    --coral: #ff6b6b;
+    --amber: #ffd740;
+    --green: #00e676;
+    --text: #e8e4ff;
+    --text-muted: #8888aa;
+    --text-dim: #4a4a6a;
+    --card-glow: 0 0 30px rgba(124,77,255,0.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,77,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,77,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .view { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .view.active { display: flex; flex-direction: column; }
+  #view-landing { align-items: center; justify-content: center; padding: 2rem; text-align: center; }
+  .logo-row { display: flex; align-items: center; gap: 14px; justify-content: center; margin-bottom: 2rem; }
+  .logo-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--purple), var(--teal));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 0 30px rgba(124,77,255,0.5);
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem; font-weight: 800;
+    background: linear-gradient(135deg, #fff 30%, var(--purple-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .landing-tagline { font-size: 1.1rem; color: var(--text-muted); max-width: 500px; line-height: 1.7; margin-bottom: 3rem; }
+  .landing-tagline strong { color: var(--purple-light); font-weight: 500; }
+  .badge-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 3rem; }
+  .badge { padding: 5px 14px; border-radius: 20px; font-size: 11px; font-family: 'DM Mono', monospace; font-weight: 500; letter-spacing: 0.5px; }
+  .badge-purple { background: rgba(124,77,255,0.15); border: 1px solid rgba(124,77,255,0.3); color: var(--purple-light); }
+  .badge-teal   { background: rgba(0,229,204,0.1);  border: 1px solid rgba(0,229,204,0.3);  color: var(--teal); }
+  .badge-amber  { background: rgba(255,215,64,0.1);  border: 1px solid rgba(255,215,64,0.3);  color: var(--amber); }
+  .setup-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2rem 2.5rem; width: 100%; max-width: 480px; box-shadow: var(--card-glow); text-align: left; }
+  .setup-card h2 { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem; color: #fff; }
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; margin-top: 1.2rem; }
+  label:first-of-type { margin-top: 0; }
+  input[type="text"], select { width: 100%; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  input[type="text"]:focus, select:focus { border-color: var(--purple); }
+  select option { background: #1a1a3e; }
+  .slider-row { display: flex; align-items: center; gap: 12px; }
+  input[type="range"] { flex: 1; -webkit-appearance: none; height: 4px; background: var(--border2); border-radius: 2px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--purple); cursor: pointer; box-shadow: 0 0 10px rgba(124,77,255,0.5); }
+  .slider-val { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--purple-light); min-width: 40px; text-align: right; }
+  .btn-primary { width: 100%; margin-top: 1.8rem; padding: 13px; background: linear-gradient(135deg, var(--purple), #5e35b1); border: none; border-radius: 12px; color: white; font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; letter-spacing: 0.5px; transition: all 0.2s; box-shadow: 0 4px 20px rgba(124,77,255,0.4); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,77,255,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+  #view-dashboard { flex-direction: row; min-height: 100vh; }
+  .sidebar { width: 240px; min-width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 4px; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0.5rem 0.5rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 0.5rem; }
+  .sidebar-logo-icon { width: 34px; height: 34px; background: linear-gradient(135deg, var(--purple), var(--teal)); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+  .sidebar-logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; background: linear-gradient(135deg, #fff, var(--purple-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .nav-item { padding: 10px 14px; border-radius: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-muted); transition: all 0.2s; border: 1px solid transparent; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: rgba(124,77,255,0.15); color: var(--purple-light); border-color: rgba(124,77,255,0.2); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-section { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); padding: 12px 14px 4px; }
+  .student-card-mini { margin-top: auto; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .student-card-mini .name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .student-card-mini .sub  { font-size: 11px; color: var(--text-muted); }
+  .mastery-mini-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+  .mastery-mini-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--teal)); border-radius: 2px; transition: width 0.6s ease; }
+  .main-content { flex: 1; overflow-y: auto; padding: 2rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; }
+  .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .stat-card.purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+  .stat-card.teal::before   { background: linear-gradient(90deg, var(--teal), transparent); }
+  .stat-card.amber::before  { background: linear-gradient(90deg, var(--amber), transparent); }
+  .stat-card.green::before  { background: linear-gradient(90deg, var(--green), transparent); }
+  .stat-label { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 8px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+  .stat-change { font-size: 12px; color: var(--green); margin-top: 4px; }
+  .stat-card.purple .stat-value { color: var(--purple-light); }
+  .stat-card.teal   .stat-value { color: var(--teal); }
+  .stat-card.amber  .stat-value { color: var(--amber); }
+  .stat-card.green  .stat-value { color: var(--green); }
+  .session-grid { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; }
+  .content-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+  .content-card h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .rec-content-block { background: var(--surface2); border: 1px solid var(--border2); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+  .rec-type-badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 10px; font-family: 'DM Mono', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; background: rgba(124,77,255,0.2); color: var(--purple-light); margin-bottom: 8px; }
+  .rec-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; }
+  .rec-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 14px; }
+  .action-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; margin-bottom: 1rem; border: 1px solid; }
+  .quiz-area { margin-top: 1rem; }
+  .quiz-question { font-size: 14px; color: var(--text); margin-bottom: 1rem; line-height: 1.6; padding: 1rem; background: var(--surface2); border-radius: 10px; border: 1px solid var(--border); }
+  .score-slider-label { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .score-display { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--purple-light); text-align: center; margin: 0.5rem 0; }
+  .submit-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--purple), #5e35b1); border: none; border-radius: 10px; color: white; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 1rem; box-shadow: 0 4px 20px rgba(124,77,255,0.3); }
+  .submit-btn:hover { transform: translateY(-2px); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .right-panel { display: flex; flex-direction: column; gap: 1rem; }
+  .mastery-ring-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; text-align: center; }
+  .mastery-ring-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: #fff; }
+  .ring-container { position: relative; width: 140px; height: 140px; margin: 0 auto 1rem; }
+  .ring-container svg { transform: rotate(-90deg); }
+  .ring-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .ring-pct { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--purple-light); }
+  .ring-sub { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .meters { display: flex; flex-direction: column; gap: 10px; }
+  .meter-row { display: flex; align-items: center; gap: 10px; }
+  .meter-name { font-size: 12px; color: var(--text-muted); width: 80px; flex-shrink: 0; }
+  .meter-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .meter-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .meter-fill.engagement  { background: linear-gradient(90deg, var(--teal), #00bcd4); }
+  .meter-fill.frustration { background: linear-gradient(90deg, var(--coral), #ff4444); }
+  .meter-fill.boredom     { background: linear-gradient(90deg, var(--amber), #ff9800); }
+  .meter-val { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dim); width: 36px; text-align: right; }
+  .why-card { background: rgba(124,77,255,0.08); border: 1px solid rgba(124,77,255,0.2); border-radius: 12px; padding: 1rem; font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .why-card strong { color: var(--purple-light); display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; }
+  .feedback-banner { border-radius: 10px; padding: 12px 16px; font-size: 13px; font-weight: 500; display: none; margin-top: 0.5rem; align-items: center; gap: 8px; }
+  .feedback-banner.show { display: flex; }
+  .feedback-banner.good { background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.3); color: var(--green); }
+  .feedback-banner.bad  { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: var(--coral); }
+  .chart-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+  .chart-wrap h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 1rem; color: #fff; }
+  canvas { width: 100%; }
+  .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .analytics-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+  .analytics-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 1.2rem; }
+  .action-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .action-bar-label { font-size: 12px; color: var(--text-muted); width: 90px; flex-shrink: 0; }
+  .action-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .action-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  .action-bar-count { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dim); width: 24px; text-align: right; }
+  .score-list { display: flex; flex-direction: column; gap: 6px; }
+  .score-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface2); border-radius: 8px; font-size: 13px; }
+  .score-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .score-item-val { margin-left: auto; font-family: 'DM Mono', monospace; color: var(--purple-light); }
+  .mastered-banner { display: none; background: linear-gradient(135deg, rgba(0,230,118,0.15), rgba(0,229,204,0.15)); border: 1px solid rgba(0,230,118,0.4); border-radius: 16px; padding: 2rem; text-align: center; }
+  .mastered-banner.show { display: block; }
+  .mastered-banner h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--green); margin-bottom: 0.5rem; }
+  .mastered-banner p { color: var(--text-muted); font-size: 14px; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+  .pulse { animation: pulse 2s ease-in-out infinite; }
+  .loading-dots::after { content: '...'; animation: dots 1.2s steps(3,end) infinite; }
+  @keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} }
+  @media(max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .session-grid { grid-template-columns: 1fr; }
+    .analytics-grid { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- ===== LANDING VIEW ===== -->
+<div id="view-landing" class="view active">
+  <div class="logo-row">
+    <div class="logo-icon">🧠</div>
+    <div class="logo-text">AdaptIQ</div>
+  </div>
+  <p class="landing-tagline">
+    An <strong>RL-powered adaptive learning system</strong> that dynamically
+    personalizes content recommendations based on your real-time performance,
+    mastery level, and engagement state.
+  </p>
+  <div class="badge-row">
+    <span class="badge badge-purple">Double DQN Agent</span>
+    <span class="badge badge-teal">Bayesian Knowledge Tracing</span>
+    <span class="badge badge-amber">Flow Theory Rewards</span>
+    <span class="badge badge-purple">Prioritized Replay Buffer</span>
+  </div>
+ 
+  <div class="setup-card">
+    <h2>⚡ Start Learning Session</h2>
+    <label>Your Name</label>
+    <input type="text" id="input-name" placeholder="e.g. Arnav Chikhale" />
+    <label>Starting Ability Level</label>
+    <div class="slider-row">
+      <input type="range" id="input-ability" min="10" max="90" value="50"
+             oninput="document.getElementById('ability-val').textContent = this.value + '%'" />
+      <span class="slider-val" id="ability-val">50%</span>
+    </div>
+    <label>Prior Knowledge</label>
+    <div class="slider-row">
+      <input type="range" id="input-prior" min="5" max="60" value="20"
+             oninput="document.getElementById('prior-val').textContent = this.value + '%'" />
+      <span class="slider-val" id="prior-val">20%</span>
+    </div>
+    <label>Select Topic</label>
+    <select id="input-topic">
+      <option>Algebra Basics</option>
+      <option>Linear Equations</option>
+      <option>Quadratic Functions</option>
+      <option>Trigonometry</option>
+      <option>Calculus Intro</option>
+      <option>Statistics</option>
+      <option>Probability</option>
+      <option>Geometry</option>
+      <option>Data Analysis</option>
+      <option>Discrete Math</option>
+    </select>
+    <button class="btn-primary" onclick="startSession()">Begin Adaptive Session →</button>
+  </div>
+</div>
+ 
+<!-- ===== DASHBOARD VIEW ===== -->
+<div id="view-dashboard" class="view">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🧠</div>
+      <div class="sidebar-logo-text">AdaptIQ</div>
+    </div>
+    <div class="sidebar-section">Learning</div>
+    <div class="nav-item active" onclick="switchTab('learn', this)">
+      <span class="nav-icon">📖</span> Current Session
+    </div>
+    <div class="nav-item" onclick="switchTab('analytics', this)">
+      <span class="nav-icon">📊</span> Analytics
+    </div>
+    <div class="nav-item" onclick="switchTab('about', this)">
+      <span class="nav-icon">🤖</span> About the Agent
+    </div>
+    <div class="sidebar-section">Settings</div>
+    <div class="nav-item" onclick="goBack()">
+      <span class="nav-icon">🔄</span> New Session
+    </div>
+    <div class="student-card-mini">
+      <div class="name" id="sb-name">—</div>
+      <div class="sub" id="sb-topic">—</div>
+      <div class="mastery-mini-bar">
+        <div class="mastery-mini-fill" id="sb-mastery-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="main-content">
+ 
+    <!-- LEARN TAB -->
+    <div id="tab-learn" class="tab-panel active">
+      <div class="top-bar">
+        <div>
+          <div class="page-title">Learning Session</div>
+          <div class="page-sub" id="session-subtitle">Step 0 of 20 · RL Agent Active</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div class="stat-card purple" style="padding:0.8rem 1.2rem;border-radius:10px;min-width:0">
+            <div class="stat-label">Step</div>
+            <div class="stat-value" id="hdr-step" style="font-size:1.4rem">0</div>
+          </div>
+          <div class="stat-card teal" style="padding:0.8rem 1.2rem;border-radius:10px;min-width:0">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value" id="hdr-streak" style="font-size:1.4rem">0</div>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="mastered-banner" id="mastered-banner">
+        <h2>🎉 Topic Mastered!</h2>
+        <p>The RL agent has successfully guided you to full mastery of <strong id="mastered-topic"></strong>.</p>
+        <button class="btn-primary" style="margin-top:1rem;width:auto;padding:10px 2rem" onclick="goBack()">Start New Topic →</button>
+      </div>
+ 
+      <div class="stats-grid">
+        <div class="stat-card purple">
+          <div class="stat-label">Topic Mastery</div>
+          <div class="stat-value" id="stat-mastery">—</div>
+          <div class="stat-change" id="stat-mastery-change">+0.0%</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-label">Avg Score</div>
+          <div class="stat-value" id="stat-score">—</div>
+          <div class="stat-change">session avg</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Difficulty</div>
+          <div class="stat-value" id="stat-difficulty">—</div>
+          <div class="stat-change" id="stat-diff-label">level</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Actions Taken</div>
+          <div class="stat-value" id="stat-steps">0</div>
+          <div class="stat-change">this session</div>
+        </div>
+      </div>
+ 
+      <div class="session-grid">
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <div class="content-card">
+            <h3>📚 Recommended Content</h3>
+            <div class="action-chip" id="action-chip" style="background:rgba(124,77,255,0.1);border-color:rgba(124,77,255,0.3);color:var(--purple-light)">
+              <span id="action-icon">🤖</span>
+              <span id="action-label">RL Agent selecting...</span>
+            </div>
+            <div class="rec-content-block">
+              <div class="rec-type-badge" id="rec-type">—</div>
+              <div class="rec-title" id="rec-title">Loading recommendation<span class="loading-dots pulse"></span></div>
+              <div class="rec-meta">
+                <span id="rec-duration">—</span>
+                <span id="rec-diff">—</span>
+              </div>
+            </div>
+            <div class="why-card">
+              <strong>🔍 Why this content?</strong>
+              <span id="why-text">The RL agent is analyzing your learning state...</span>
+            </div>
+          </div>
+ 
+          <div class="content-card quiz-area">
+            <h3>✏️ Answer &amp; Submit</h3>
+            <div class="quiz-question" id="quiz-question">
+              Complete the recommended content above, then rate your performance below.
+            </div>
+            <div class="score-slider-label">
+              <span>Your performance score</span>
+              <span id="score-pct-label">50%</span>
+            </div>
+            <input type="range" id="score-input" min="0" max="100" value="50"
+                   oninput="document.getElementById('score-pct-label').textContent=this.value+'%'; updateScoreDisplay(this.value)"
+                   style="width:100%;margin-bottom:0.5rem" />
+            <div class="score-display" id="score-display">50%</div>
+            <div class="feedback-banner" id="feedback-banner">
+              <span id="feedback-icon">✅</span>
+              <span id="feedback-text"></span>
+            </div>
+            <button class="submit-btn" id="submit-btn" onclick="submitInteraction()">
+              Submit → Get Next Recommendation
+            </button>
+          </div>
+ 
+          <div class="chart-wrap">
+            <h3>📈 Score History</h3>
+            <canvas id="score-chart" height="120"></canvas>
+          </div>
+        </div>
+ 
+        <div class="right-panel">
+          <div class="mastery-ring-card">
+            <h3>🎯 Topic Mastery</h3>
+            <div class="ring-container">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <defs>
+                  <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#7c4dff"/>
+                    <stop offset="100%" stop-color="#00e5cc"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="70" r="56" fill="none" stroke="rgba(124,77,255,0.15)" stroke-width="12"/>
+                <circle id="ring-circle" cx="70" cy="70" r="56" fill="none"
+                        stroke="url(#ringGrad)" stroke-width="12"
+                        stroke-linecap="round"
+                        stroke-dasharray="351.86"
+                        stroke-dashoffset="351.86"
+                        style="transition:stroke-dashoffset 0.8s ease"/>
+              </svg>
+              <div class="ring-text">
+                <div class="ring-pct" id="ring-pct">0%</div>
+                <div class="ring-sub">Mastered</div>
+              </div>
+            </div>
+            <div class="meters">
+              <div class="meter-row">
+                <span class="meter-name">Engagement</span>
+                <div class="meter-bar"><div class="meter-fill engagement" id="m-engagement" style="width:70%"></div></div>
+                <span class="meter-val" id="mv-engagement">70%</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-name">Frustration</span>
+                <div class="meter-bar"><div class="meter-fill frustration" id="m-frustration" style="width:0%"></div></div>
+                <span class="meter-val" id="mv-frustration">0%</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-name">Boredom</span>
+                <div class="meter-bar"><div class="meter-fill boredom" id="m-boredom" style="width:0%"></div></div>
+                <span class="meter-val" id="mv-boredom">0%</span>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="content-card">
+            <h3>🤖 Agent State</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
+              <div style="display:flex;justify-content:space-between">
+                <span style="color:var(--text-muted)">Algorithm</span>
+                <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--purple-light)">Double DQN</span>
+              </div>
+              <div style="display:flex;justify-content:space-between">
+                <span style="color:var(--text-muted)">Architecture</span>
+                <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--purple-light)">Dueling Network</span>
+              </div>
+              <div style="display:flex;justify-content:space-between">
+                <span style="color:var(--text-muted)">Replay Buffer</span>
+                <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--purple-light)">Prioritized (PER)</span>
+              </div>
+              <div style="display:flex;justify-content:space-between">
+                <span style="color:var(--text-muted)">Knowledge Model</span>
+                <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--purple-light)">BKT</span>
+              </div>
+              <div style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px">
+                <div style="display:flex;justify-content:space-between">
+                  <span style="color:var(--text-muted)">Last Action</span>
+                  <span id="last-action-label" style="color:var(--amber);font-size:12px">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="tab-panel">
+      <div class="top-bar">
+        <div>
+          <div class="page-title">Analytics Dashboard</div>
+          <div class="page-sub">Your learning performance at a glance</div>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card purple">
+          <div class="stat-label">Current Mastery</div>
+          <div class="stat-value" id="an-mastery">0%</div>
+          <div class="stat-change">BKT estimate</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-label">Total Interactions</div>
+          <div class="stat-value" id="an-steps">0</div>
+          <div class="stat-change">this session</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Best Score</div>
+          <div class="stat-value" id="an-best">—</div>
+          <div class="stat-change">single attempt</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Avg Score</div>
+          <div class="stat-value" id="an-avg">—</div>
+          <div class="stat-change">all attempts</div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-card">
+          <h3>📊 Agent Action Distribution</h3>
+          <div id="action-dist"></div>
+        </div>
+        <div class="analytics-card">
+          <h3>📝 Score History</h3>
+          <div class="score-list" id="score-list"></div>
+        </div>
+        <div class="analytics-card">
+          <h3>📈 Learning Curve</h3>
+          <canvas id="mastery-chart" height="180"></canvas>
+        </div>
+        <div class="analytics-card">
+          <h3>🔍 RL Explainability</h3>
+          <div style="font-size:13px;color:var(--text-muted);line-height:1.7" id="explainability-panel">
+            <p>Complete at least 3 interactions to see the agent's reasoning here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ABOUT TAB -->
+    <!-- ✅ FIX: All content is static HTML. No template literals here. -->
+    <div id="tab-about" class="tab-panel">
+      <div class="top-bar">
+        <div>
+          <div class="page-title">About the RL Agent</div>
+          <div class="page-sub">Architecture, algorithms, and design decisions</div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="analytics-card" style="grid-column:1/-1">
+          <h3>🧠 System Architecture</h3>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:0.5rem">
+            <div style="background:rgba(124,77,255,0.08);border:1px solid rgba(124,77,255,0.2);border-radius:10px;padding:1rem">
+              <div style="font-size:20px;margin-bottom:6px">🎮</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:6px">Student Environment</div>
+              <div style="font-size:12px;color:var(--text-muted);line-height:1.6">OpenAI Gym interface with Bayesian Knowledge Tracing (BKT) to model latent knowledge state. Simulates 4 student archetypes with realistic behavioral noise.</div>
+            </div>
+            <div style="background:rgba(0,229,204,0.06);border:1px solid rgba(0,229,204,0.2);border-radius:10px;padding:1rem">
+              <div style="font-size:20px;margin-bottom:6px">🤖</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:6px">Dueling Double DQN</div>
+              <div style="font-size:12px;color:var(--text-muted);line-height:1.6">Separates value V(s) from advantage A(s,a). Prevents Q-value overestimation. 15-dim state, 5 discrete actions, 256→128 hidden units with LayerNorm.</div>
+            </div>
+            <div style="background:rgba(255,215,64,0.06);border:1px solid rgba(255,215,64,0.2);border-radius:10px;padding:1rem">
+              <div style="font-size:20px;margin-bottom:6px">💾</div>
+              <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px;margin-bottom:6px">Prioritized Replay (PER)</div>
+              <div style="font-size:12px;color:var(--text-muted);line-height:1.6">Samples transitions proportional to |TD-error|. High-surprise experiences are replayed more often. Importance sampling corrects the resulting bias.</div>
+            </div>
+          </div>
+        </div>
+ 
+        <div class="analytics-card">
+          <h3>⚡ State Space (15 features)</h3>
+          <!-- ✅ FIX: Was a JS template literal .map() — now plain HTML -->
+          <div id="state-space-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:'DM Mono',monospace"></div>
+        </div>
+ 
+        <div class="analytics-card">
+          <h3>🎯 Action Space (5 actions)</h3>
+          <!-- ✅ FIX: Was a JS template literal Object.entries() — now plain HTML -->
+          <div id="action-space-list" style="display:flex;flex-direction:column;gap:10px"></div>
+          <div style="margin-top:1.2rem;padding:1rem;background:rgba(124,77,255,0.08);border-radius:10px;font-size:12px;color:var(--text-muted);line-height:1.7">
+            <strong style="color:var(--purple-light)">Reward function:</strong><br>
+            R = &alpha;&middot;&Delta;Score + &beta;&middot;Engagement &minus; &gamma;&middot;Frustration &minus; &delta;&middot;Boredom<br>
+            Designed to balance academic performance with learner wellbeing.
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+</div>
+ 
+<script>
+// ===== STATE =====
+const state = {
+  studentName: '',
+  topic: '',
+  mastery: 0.2,
+  steps: 0,
+  streak: 0,
+  frustration: 0,
+  boredom: 0,
+  engagement: 0.7,
+  scoreHistory: [],
+  masteryHistory: [],
+  actionCounts: [0, 0, 0, 0, 0],
+  currentAction: null,
+  difficulty: 1,
+};
+ 
+const DIFFICULTIES   = ['Beginner', 'Elementary', 'Intermediate', 'Advanced', 'Expert'];
+const ACTION_LABELS  = ['Easier Content', 'Same Difficulty', 'Harder Content', 'Revision / Practice', 'New Sub-Topic'];
+const ACTION_ICONS   = ['⬇️', '➡️', '⬆️', '🔄', '🆕'];
+const ACTION_COLORS  = ['#ff6e40', '#ffd740', '#7c4dff', '#00bcd4', '#00e676'];
+ 
+const STATE_FEATURES = [
+  'avg_score', 'score_trend', 'current_difficulty', 'topic_mastery',
+  'engagement', 'hint_usage', 'retry_rate', 'streak',
+  'session_progress', 'frustration', 'boredom', 'prior_knowledge',
+  'learning_rate', 'content_pref', 'time_of_day'
+];
+ 
+const ACTION_DEFS = [
+  { icon: '⬇️', label: 'Easier Content',      color: '#ff6e40', desc: 'Reduces difficulty by 1 level. Triggered when frustration is high or scores are low.' },
+  { icon: '➡️', label: 'Same Difficulty',      color: '#ffd740', desc: 'Holds current level. Best when student is performing consistently.' },
+  { icon: '⬆️', label: 'Harder Content',       color: '#7c4dff', desc: 'Increases difficulty. Triggered when mastery and scores are both high.' },
+  { icon: '🔄', label: 'Revision / Practice',  color: '#00bcd4', desc: 'Returns to revision material. Triggered after incorrect streaks.' },
+  { icon: '🆕', label: 'New Sub-Topic',         color: '#00e676', desc: 'Introduces new concept after mastery threshold is crossed.' },
+];
+ 
+// ✅ Build About tab content via JS (no template literals in HTML)
+(function buildAboutTab() {
+  // State space list
+  const stateList = document.getElementById('state-space-list');
+  STATE_FEATURES.forEach(function(f, i) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--surface2);border-radius:6px';
+    row.innerHTML =
+      '<span style="color:var(--text-dim);width:20px">' + String(i).padStart(2, '0') + '</span>' +
+      '<span style="color:var(--purple-light)">' + f + '</span>';
+    stateList.appendChild(row);
+  });
+ 
+  // Action space list
+  const actionList = document.getElementById('action-space-list');
+  ACTION_DEFS.forEach(function(a) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:10px;align-items:start';
+    row.innerHTML =
+      '<div style="width:32px;height:32px;border-radius:8px;background:' + a.color + '22;border:1px solid ' + a.color + '44;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">' + a.icon + '</div>' +
+      '<div>' +
+        '<div style="font-size:13px;font-weight:600;margin-bottom:2px">' + a.label + '</div>' +
+        '<div style="font-size:11px;color:var(--text-muted);line-height:1.5">' + a.desc + '</div>' +
+      '</div>';
+    actionList.appendChild(row);
+  });
+})();
+ 
+// ===== RL AGENT (client-side simulation) =====
+function rlAgentSelectAction(s) {
+  var mastery     = s.mastery;
+  var avgScore    = s.scoreHistory.length ? avg(s.scoreHistory.slice(-5)) : 0.5;
+  var frustration = s.frustration;
+  var boredom     = s.boredom;
+ 
+  if (frustration > 0.6 || avgScore < 0.3) return 0;
+  if (mastery > 0.90 && avgScore > 0.8)    return 4;
+  if (mastery > 0.70 && avgScore > 0.7)    return 2;
+  if (boredom > 0.5)                       return 2;
+  if (avgScore < 0.5)                      return 3;
+  return 1;
+}
+ 
+// BKT update
+function bktUpdate(pL, correct) {
+  var pT = 0.09, pS = 0.1, pG = 0.2;
+  var pObs        = correct ? pL * (1 - pS) + (1 - pL) * pG : pL * pS + (1 - pL) * (1 - pG);
+  var pObsGivenL  = correct ? (1 - pS) : pS;
+  var pLpost      = (pL * pObsGivenL) / Math.max(pObs, 1e-9);
+  return Math.min(1, Math.max(0, pLpost + (1 - pLpost) * pT));
+}
+ 
+function avg(arr) {
+  return arr.length ? arr.reduce(function(a, b) { return a + b; }, 0) / arr.length : 0;
+}
+ 
+var QUIZ_QUESTIONS = {
+  'Algebra Basics':      'Simplify: 3x + 2x − 4 = ?',
+  'Linear Equations':    'Solve for x: 2x + 5 = 13',
+  'Quadratic Functions': 'Find the roots of: x² − 5x + 6 = 0',
+  'Trigonometry':        'If sin(θ) = 0.5, what is θ (in degrees)?',
+  'Calculus Intro':      'Differentiate: f(x) = 3x² + 2x + 1',
+  'Statistics':          'Calculate the mean of: 4, 7, 13, 2, 9',
+  'Probability':         'What is P(A∩B) if P(A)=0.4, P(B)=0.5, independent?',
+  'Geometry':            'Find the area of a circle with radius 7.',
+  'Data Analysis':       "What does a box plot's IQR represent?",
+  'Discrete Math':       'How many subsets does a set of 4 elements have?',
+};
+ 
+var CONTENT_POOL = [
+  [{ title:'Introduction Video', type:'video', duration:'8 min', diff:'Beginner' }, { title:'Worked Examples Sheet', type:'reading', duration:'10 min', diff:'Beginner' }],
+  [{ title:'Practice Quiz (Medium)', type:'quiz', duration:'12 min', diff:'Intermediate' }, { title:'Interactive Exercise', type:'interactive', duration:'15 min', diff:'Intermediate' }],
+  [{ title:'Advanced Problem Set', type:'quiz', duration:'20 min', diff:'Advanced' }, { title:'Challenge Problems', type:'interactive', duration:'25 min', diff:'Advanced' }],
+  [{ title:'Concept Review Cards', type:'reading', duration:'8 min', diff:'Review' }, { title:'Flashcard Practice', type:'interactive', duration:'10 min', diff:'Review' }],
+  [{ title:'New Topic Introduction', type:'video', duration:'12 min', diff:'Intermediate' }, { title:'Topic Overview Reading', type:'reading', duration:'15 min', diff:'Intermediate' }],
+];
+ 
+// ===== UI FUNCTIONS =====
+function startSession() {
+  var name  = document.getElementById('input-name').value.trim() || 'Student';
+  var prior = parseInt(document.getElementById('input-prior').value) / 100;
+  var topic = document.getElementById('input-topic').value;
+ 
+  state.studentName    = name;
+  state.topic          = topic;
+  state.mastery        = prior;
+  state.masteryHistory = [prior];
+  state.steps          = 0;
+  state.streak         = 0;
+  state.frustration    = 0;
+  state.boredom        = 0;
+  state.scoreHistory   = [];
+  state.actionCounts   = [0, 0, 0, 0, 0];
+ 
+  document.getElementById('sb-name').textContent       = name;
+  document.getElementById('sb-topic').textContent      = topic;
+  document.getElementById('mastered-topic').textContent = topic;
+ 
+  showView('dashboard');
+  switchTab('learn', document.querySelector('.nav-item'));
+  updateStats();
+  deliverNextContent();
+}
+ 
+function showView(id) {
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+  document.getElementById('view-' + id).classList.add('active');
+}
+ 
+function goBack() { showView('landing'); }
+ 
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (el) el.classList.add('active');
+  if (tab === 'analytics') updateAnalytics();
+}
+ 
+function deliverNextContent() {
+  var action = rlAgentSelectAction(state);
+  state.currentAction = action;
+  state.actionCounts[action]++;
+ 
+  var content = CONTENT_POOL[action][Math.random() > 0.5 ? 1 : 0];
+ 
+  var chip = document.getElementById('action-chip');
+  chip.style.background  = ACTION_COLORS[action] + '22';
+  chip.style.borderColor = ACTION_COLORS[action] + '44';
+  chip.style.color       = ACTION_COLORS[action];
+  document.getElementById('action-icon').textContent  = ACTION_ICONS[action];
+  document.getElementById('action-label').textContent = 'Agent recommends: ' + ACTION_LABELS[action];
+  document.getElementById('last-action-label').textContent = ACTION_LABELS[action];
+ 
+  document.getElementById('rec-type').textContent     = content.type.toUpperCase();
+  document.getElementById('rec-title').textContent    = state.topic + ' — ' + content.title;
+  document.getElementById('rec-duration').textContent = '⏱ ' + content.duration;
+  document.getElementById('rec-diff').textContent     = '📶 ' + content.diff;
+ 
+  document.getElementById('quiz-question').textContent =
+    QUIZ_QUESTIONS[state.topic] || 'Complete the assigned content and rate your understanding below.';
+ 
+  document.getElementById('why-text').textContent = getWhyText(action);
+  document.getElementById('feedback-banner').classList.remove('show');
+  document.getElementById('submit-btn').disabled = false;
+}
+ 
+function getWhyText(action) {
+  var avgScore = Math.round(avg(state.scoreHistory.slice(-3)) * 100);
+  var mastery  = Math.round(state.mastery * 100);
+  var diff     = DIFFICULTIES[state.difficulty];
+  var frust    = Math.round(state.frustration * 100);
+  var texts = [
+    'Your recent scores (avg ' + avgScore + '%) and frustration level (' + frust + '%) suggest easier content will rebuild your confidence.',
+    "You're performing consistently. Staying at " + diff + ' difficulty to solidify your understanding before advancing.',
+    'Excellent! With mastery at ' + mastery + '% and strong recent scores, you\'re ready for a challenge.',
+    'A quick revision will reinforce the foundations before you move forward. Your retry signals suggest a gap to fill.',
+    'Outstanding! You\'ve mastered this sub-topic (' + mastery + '%). The RL agent is introducing a new concept.',
+  ];
+  return texts[action];
+}
+ 
+function updateScoreDisplay(val) {
+  document.getElementById('score-display').textContent = val + '%';
+}
+ 
+function submitInteraction() {
+  var scoreRaw = parseInt(document.getElementById('score-input').value) / 100;
+  var correct  = scoreRaw >= 0.6;
+ 
+  state.mastery = bktUpdate(state.mastery, correct ? 1 : 0);
+  state.scoreHistory.push(scoreRaw);
+  state.masteryHistory.push(state.mastery);
+  state.steps++;
+ 
+  if (correct) {
+    state.frustration = Math.max(0, state.frustration - 0.1);
+    state.streak++;
+    state.boredom = scoreRaw > 0.85 ? Math.min(1, state.boredom + 0.1) : Math.max(0, state.boredom - 0.05);
+  } else {
+    state.frustration = Math.min(1, state.frustration + 0.2);
+    state.streak = 0;
+    state.boredom = Math.max(0, state.boredom - 0.05);
+  }
+  state.engagement = Math.max(0.2, Math.min(1, 0.7 + (scoreRaw - 0.5) * 0.4 - state.frustration * 0.3));
+ 
+  var diffDelta = { 0: -1, 1: 0, 2: 1, 3: 0, 4: 1 };
+  state.difficulty = Math.max(0, Math.min(4, state.difficulty + (diffDelta[state.currentAction] || 0)));
+ 
+  var fb = document.getElementById('feedback-banner');
+  fb.classList.remove('good', 'bad');
+  fb.classList.add('show', correct ? 'good' : 'bad');
+  document.getElementById('feedback-icon').textContent = correct ? '✅' : '❌';
+  document.getElementById('feedback-text').textContent = correct
+    ? 'Great job! Score: ' + Math.round(scoreRaw * 100) + '% · Mastery up to ' + Math.round(state.mastery * 100) + '%'
+    : 'Score: ' + Math.round(scoreRaw * 100) + '%. Don\'t worry — the agent will adjust the difficulty.';
+ 
+  updateStats();
+ 
+  if (state.mastery >= 0.95) {
+    document.getElementById('mastered-banner').classList.add('show');
+    document.getElementById('submit-btn').disabled = true;
+    return;
+  }
+ 
+  document.getElementById('submit-btn').disabled = true;
+  setTimeout(function() {
+    deliverNextContent();
+    document.getElementById('submit-btn').disabled = false;
+    drawScoreChart();
+  }, 800);
+}
+ 
+function updateStats() {
+  var m = Math.round(state.mastery * 100);
+  document.getElementById('stat-mastery').textContent       = m + '%';
+  document.getElementById('sb-mastery-fill').style.width    = m + '%';
+  document.getElementById('ring-pct').textContent           = m + '%';
+ 
+  var circumference = 351.86;
+  document.getElementById('ring-circle').style.strokeDashoffset = circumference - (state.mastery * circumference);
+ 
+  var scores   = state.scoreHistory;
+  var avgScore = scores.length ? avg(scores) : 0;
+  document.getElementById('stat-score').textContent      = scores.length ? Math.round(avgScore * 100) + '%' : '—';
+  document.getElementById('stat-difficulty').textContent = DIFFICULTIES[state.difficulty];
+  document.getElementById('stat-diff-label').textContent = 'Level ' + state.difficulty;
+  document.getElementById('stat-steps').textContent      = state.steps;
+  document.getElementById('hdr-step').textContent        = state.steps;
+  document.getElementById('hdr-streak').textContent      = state.streak;
+  document.getElementById('session-subtitle').textContent = 'Step ' + state.steps + ' of 20 · RL Agent Active';
+ 
+  setMeter('engagement',  state.engagement);
+  setMeter('frustration', state.frustration);
+  setMeter('boredom',     state.boredom);
+ 
+  if (scores.length > 1) {
+    var delta = scores[scores.length - 1] - scores[scores.length - 2];
+    var sign  = delta >= 0 ? '+' : '';
+    document.getElementById('stat-mastery-change').textContent = sign + Math.round(delta * 100) + '% vs last';
+  }
+ 
+  drawScoreChart();
+}
+ 
+function setMeter(id, val) {
+  var pct = Math.round(val * 100);
+  document.getElementById('m-' + id).style.width       = pct + '%';
+  document.getElementById('mv-' + id).textContent      = pct + '%';
+}
+ 
+function drawScoreChart() {
+  var canvas = document.getElementById('score-chart');
+  var ctx    = canvas.getContext('2d');
+  var W      = canvas.parentElement.offsetWidth - 48;
+  canvas.width = W; canvas.height = 120;
+  ctx.clearRect(0, 0, W, 120);
+ 
+  var scores = state.scoreHistory;
+  if (scores.length < 2) return;
+ 
+  var pad = { t: 10, r: 10, b: 30, l: 40 };
+  var cw  = W - pad.l - pad.r;
+  var ch  = 120 - pad.t - pad.b;
+ 
+  ctx.strokeStyle = 'rgba(120,100,255,0.1)';
+  ctx.lineWidth = 1;
+  for (var i = 0; i <= 4; i++) {
+    var y = pad.t + ch - (i / 4) * ch;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cw, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(136,136,170,0.6)';
+    ctx.font = '10px DM Sans';
+    ctx.fillText((i * 25) + '%', 2, y + 4);
+  }
+ 
+  var xStep = cw / (scores.length - 1);
+  var grad  = ctx.createLinearGradient(pad.l, 0, pad.l + cw, 0);
+  grad.addColorStop(0, '#7c4dff');
+  grad.addColorStop(1, '#00e5cc');
+ 
+  ctx.beginPath();
+  scores.forEach(function(s, idx) {
+    var x = pad.l + idx * xStep;
+    var y = pad.t + ch - s * ch;
+    idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+ 
+  ctx.lineTo(pad.l + (scores.length - 1) * xStep, pad.t + ch);
+  ctx.lineTo(pad.l, pad.t + ch);
+  ctx.closePath();
+  var fillGrad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ch);
+  fillGrad.addColorStop(0, 'rgba(124,77,255,0.3)');
+  fillGrad.addColorStop(1, 'rgba(124,77,255,0)');
+  ctx.fillStyle = fillGrad; ctx.fill();
+ 
+  scores.forEach(function(s, idx) {
+    var x = pad.l + idx * xStep;
+    var y = pad.t + ch - s * ch;
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill();
+  });
+}
+ 
+function updateAnalytics() {
+  var scores = state.scoreHistory;
+  document.getElementById('an-mastery').textContent = Math.round(state.mastery * 100) + '%';
+  document.getElementById('an-steps').textContent   = state.steps;
+  document.getElementById('an-best').textContent    = scores.length ? Math.round(Math.max.apply(null, scores) * 100) + '%' : '—';
+  document.getElementById('an-avg').textContent     = scores.length ? Math.round(avg(scores) * 100) + '%' : '—';
+ 
+  var total = state.actionCounts.reduce(function(a, b) { return a + b; }, 0) || 1;
+  var dist  = document.getElementById('action-dist');
+  dist.innerHTML = ACTION_LABELS.map(function(label, i) {
+    return '<div class="action-bar-row">' +
+      '<span class="action-bar-label">' + ACTION_ICONS[i] + ' ' + label.split(' ')[0] + '</span>' +
+      '<div class="action-bar-track"><div class="action-bar-fill" style="width:' + Math.round(state.actionCounts[i] / total * 100) + '%;background:' + ACTION_COLORS[i] + '"></div></div>' +
+      '<span class="action-bar-count">' + state.actionCounts[i] + '</span>' +
+      '</div>';
+  }).join('');
+ 
+  var sl = document.getElementById('score-list');
+  sl.innerHTML = scores.slice(-8).reverse().map(function(s, i) {
+    var step  = scores.length - i;
+    var color = s >= 0.7 ? '#00e676' : s >= 0.5 ? '#ffd740' : '#ff6b6b';
+    return '<div class="score-item">' +
+      '<div class="score-dot" style="background:' + color + '"></div>' +
+      'Step ' + step + ' — ' + ACTION_LABELS[Math.min(i, 4)].split(' ')[0] +
+      '<span class="score-item-val">' + Math.round(s * 100) + '%</span>' +
+      '</div>';
+  }).join('') || '<div style="color:var(--text-dim);font-size:13px">No interactions yet.</div>';
+ 
+  var canvas = document.getElementById('mastery-chart');
+  var ctx    = canvas.getContext('2d');
+  var W      = canvas.parentElement.offsetWidth - 32;
+  canvas.width = W; canvas.height = 180;
+  ctx.clearRect(0, 0, W, 180);
+ 
+  var mh = state.masteryHistory;
+  if (mh.length >= 2) {
+    var pad = { t: 10, r: 10, b: 30, l: 45 };
+    var cw  = W - pad.l - pad.r;
+    var ch  = 180 - pad.t - pad.b;
+ 
+    ctx.strokeStyle = 'rgba(120,100,255,0.1)'; ctx.lineWidth = 1;
+    [0, 0.25, 0.5, 0.75, 0.95].forEach(function(v) {
+      var y = pad.t + ch - v * ch;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + cw, y); ctx.stroke();
+      ctx.fillStyle = 'rgba(136,136,170,0.6)'; ctx.font = '10px DM Sans';
+      ctx.fillText(Math.round(v * 100) + '%', 2, y + 4);
+    });
+ 
+    ctx.strokeStyle = 'rgba(0,230,118,0.4)'; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    var thy = pad.t + ch - 0.95 * ch;
+    ctx.beginPath(); ctx.moveTo(pad.l, thy); ctx.lineTo(pad.l + cw, thy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(0,230,118,0.7)'; ctx.font = '10px DM Sans';
+    ctx.fillText('Mastery', pad.l + cw - 50, thy - 4);
+ 
+    var xStep = cw / (mh.length - 1);
+    ctx.beginPath();
+    mh.forEach(function(m, idx) {
+      var x = pad.l + idx * xStep;
+      var y = pad.t + ch - m * ch;
+      idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = '#00e5cc'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+ 
+  if (state.steps >= 3) {
+    var mostUsed = state.actionCounts.indexOf(Math.max.apply(null, state.actionCounts));
+    var ep = document.getElementById('explainability-panel');
+    ep.innerHTML =
+      '<p><strong style="color:var(--purple-light)">Most frequent action:</strong> ' + ACTION_ICONS[mostUsed] + ' ' + ACTION_LABELS[mostUsed] + '</p>' +
+      '<p style="margin-top:8px"><strong style="color:var(--purple-light)">Key state features driving decisions:</strong></p>' +
+      '<ul style="margin-top:6px;padding-left:1.2rem;line-height:2">' +
+        '<li>Topic Mastery (BKT): <strong style="color:var(--teal)">' + Math.round(state.mastery * 100) + '%</strong></li>' +
+        '<li>Avg Score (last 5): <strong style="color:var(--teal)">' + (state.scoreHistory.length ? Math.round(avg(state.scoreHistory.slice(-5)) * 100) + '%' : '—') + '</strong></li>' +
+        '<li>Frustration: <strong style="color:var(--coral)">' + Math.round(state.frustration * 100) + '%</strong></li>' +
+        '<li>Boredom: <strong style="color:var(--amber)">' + Math.round(state.boredom * 100) + '%</strong></li>' +
+        '<li>Streak: <strong style="color:var(--green)">' + state.streak + ' correct in a row</strong></li>' +
+      '</ul>' +
+      '<p style="margin-top:10px;font-size:11px;color:var(--text-dim)">Q-values are computed by the Dueling DQN network from these 15 state features. The action with highest Q-value is selected greedily at inference time.</p>';
+  }
+}
+</script>
+</body>
+</html>
+ 

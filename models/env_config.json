@@ -1,0 +1,54 @@
+{
+  "max_steps": 20,
+  "state_dim": 15,
+  "action_dim": 5,
+  "topics": [
+    "Algebra Basics",
+    "Linear Equations",
+    "Quadratic Functions",
+    "Trigonometry",
+    "Calculus Intro",
+    "Statistics",
+    "Probability",
+    "Geometry",
+    "Data Analysis",
+    "Discrete Math"
+  ],
+  "actions": {
+    "0": "Recommend Easier Content",
+    "1": "Recommend Same Difficulty",
+    "2": "Recommend Harder Content",
+    "3": "Suggest Revision / Practice",
+    "4": "Introduce New Sub-Topic"
+  },
+  "profiles": {
+    "High Achiever": {
+      "ability": 0.85,
+      "persistence": 0.9,
+      "prior_knowledge": 0.4,
+      "learning_rate": 0.15,
+      "noise": 0.1
+    },
+    "Average Student": {
+      "ability": 0.55,
+      "persistence": 0.6,
+      "prior_knowledge": 0.2,
+      "learning_rate": 0.09,
+      "noise": 0.15
+    },
+    "Struggling Learner": {
+      "ability": 0.3,
+      "persistence": 0.45,
+      "prior_knowledge": 0.05,
+      "learning_rate": 0.05,
+      "noise": 0.2
+    },
+    "Fast Learner": {
+      "ability": 0.7,
+      "persistence": 0.8,
+      "prior_knowledge": 0.15,
+      "learning_rate": 0.25,
+      "noise": 0.12
+    }
+  }
+}
